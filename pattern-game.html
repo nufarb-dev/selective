@@ -1,0 +1,375 @@
+<meta charset="utf-8">
+<title>מה ממשיך את הרצף?</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Varela+Round&display=swap">
+<style>
+/* Layout: one calm play table — progress beads on top, the row of tiles with an empty "?" slot, then four answer tiles to tap. */
+:root {
+  --bg: #e9ede8;          /* soft sage paper */
+  --surface: #f6f7f3;
+  --fg: #23332d;
+  --muted: #5f6f68;
+  --tile: #efe6d2;        /* cream tile like the printed booklet */
+  --tile-edge: #d6c9ab;
+  --tile-shadow: rgba(80, 64, 30, .22);
+  --slot: #7a8580;
+  --good: #2f8f72;
+  --soft-bad: #c7713f;
+  --bead: #c9d3cd;
+  --font-display: "Rubik", "Varela Round", system-ui, sans-serif;
+  --font-body: "Varela Round", "Rubik", system-ui, sans-serif;
+  --tile-size: clamp(50px, 12.5vw, 96px);
+  --opt-size: clamp(68px, 19vw, 124px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #18211d; --surface: #202b26; --fg: #e7eee9; --muted: #a2b2aa;
+    --tile: #ece2cb; --tile-edge: #b9ab8a; --tile-shadow: rgba(0,0,0,.45);
+    --slot: #9aa7a0; --good: #5cc3a0; --soft-bad: #e39a6a; --bead: #3a4842;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #18211d; --surface: #202b26; --fg: #e7eee9; --muted: #a2b2aa;
+  --tile: #ece2cb; --tile-edge: #b9ab8a; --tile-shadow: rgba(0,0,0,.45);
+  --slot: #9aa7a0; --good: #5cc3a0; --soft-bad: #e39a6a; --bead: #3a4842;
+  color-scheme: dark;
+}
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 18px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 32px;
+  -webkit-tap-highlight-color: transparent;
+}
+main { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; align-items: center; }
+
+header { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(22px, 5vw, 32px); margin: 0; text-wrap: balance; }
+.icon-btn {
+  font: inherit; font-size: 15px; color: var(--fg); background: var(--surface);
+  border: 1.5px solid var(--bead); border-radius: 999px; padding: 8px 14px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.icon-btn:focus-visible, .opt:focus-visible, .next:focus-visible { outline: 3px solid var(--good); outline-offset: 3px; }
+
+.beads { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.bead { width: 14px; height: 14px; border-radius: 50%; background: var(--bead); transition: background .3s, transform .3s; }
+.bead.done { background: var(--good); }
+.bead.now { background: var(--fg); transform: scale(1.25); }
+
+.play { width: 100%; display: flex; flex-direction: column; gap: 22px; align-items: center; }
+.prompt { font-family: var(--font-display); font-weight: 500; font-size: clamp(19px, 4.4vw, 26px); margin: 0; text-align: center; }
+
+.row { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(6px, 1.4vw, 12px); padding: 6px; }
+
+.tile {
+  width: var(--tile-size); height: var(--tile-size); border-radius: 12%;
+  background: radial-gradient(120% 120% at 30% 25%, #fbf6ea 0%, var(--tile) 55%, var(--tile-edge) 100%);
+  box-shadow: 0 3px 0 var(--tile-edge), 0 6px 12px var(--tile-shadow);
+  display: grid; place-items: center; flex: none;
+}
+.tile svg { width: 78%; height: 78%; display: block; }
+.slot {
+  width: var(--tile-size); height: var(--tile-size); border-radius: 12%;
+  border: 3px dashed var(--slot); display: grid; place-items: center; flex: none;
+  font-family: var(--font-display); font-weight: 700; font-size: calc(var(--tile-size) * .5); color: var(--slot);
+}
+.slot.filled { border-color: transparent; }
+.slot.filled .tile { animation: drop .45s cubic-bezier(.2,1.4,.4,1); }
+
+.options { display: grid; grid-template-columns: repeat(4, auto); gap: clamp(10px, 2.6vw, 22px); justify-content: center; margin-top: 4px; }
+@media (max-width: 380px) { .options { grid-template-columns: repeat(2, auto); } }
+.opt {
+  all: unset; cursor: pointer; border-radius: 14%; position: relative;
+  transition: transform .15s ease;
+}
+.opt .tile { width: var(--opt-size); height: var(--opt-size); }
+.opt:hover:not([disabled]) { transform: translateY(-4px); }
+.opt:active:not([disabled]) { transform: translateY(1px) scale(.97); }
+.opt.wrong { animation: shake .45s; }
+.opt.tried { opacity: .38; }
+.opt.right .tile { box-shadow: 0 0 0 5px var(--good), 0 6px 14px var(--tile-shadow); }
+.opt[disabled] { cursor: default; }
+
+.feedback { min-height: 1.6em; font-family: var(--font-display); font-weight: 700; font-size: clamp(20px, 4.6vw, 28px); text-align: center; margin: 0; }
+.feedback.good { color: var(--good); }
+.feedback.try { color: var(--soft-bad); }
+
+.next {
+  font-family: var(--font-display); font-weight: 700; font-size: 20px;
+  color: #fff; background: var(--good); border: 0; border-radius: 999px;
+  padding: 14px 34px; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.15);
+}
+.next:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.15); }
+
+.finish { text-align: center; display: flex; flex-direction: column; gap: 16px; align-items: center; padding-block: 20px; }
+.finish h2 { font-family: var(--font-display); font-size: clamp(28px, 7vw, 44px); margin: 0; color: var(--good); }
+.finish p { margin: 0; color: var(--muted); max-width: 36ch; line-height: 1.6; }
+.finish .row .tile { width: calc(var(--tile-size) * .8); height: calc(var(--tile-size) * .8); }
+
+.note { color: var(--muted); font-size: 14px; text-align: center; max-width: 60ch; line-height: 1.6; margin: 8px 0 0; }
+
+.spark { position: fixed; width: 12px; height: 12px; border-radius: 50%; pointer-events: none; z-index: 20; animation: fly 900ms ease-out forwards; }
+
+@keyframes drop { 0% { transform: translateY(-40px) scale(.6); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes shake { 0%,100% { transform: none; } 20% { transform: translateX(-8px) rotate(-3deg); } 40% { transform: translateX(8px) rotate(3deg); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+@keyframes fly { to { transform: translate(var(--dx), var(--dy)) scale(.3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .spark { display: none; }
+}
+</style>
+
+<main dir="rtl" lang="he">
+  <header>
+    <h1>מה ממשיך את הרצף?</h1>
+    <button class="icon-btn" id="sound-btn" type="button" aria-pressed="true">🔊 צליל</button>
+  </header>
+
+  <div class="beads" id="beads" aria-label="התקדמות"></div>
+
+  <section id="play" class="play">
+    <p class="prompt" id="prompt">איזה ריבוע מתאים למקום של סימן השאלה?</p>
+    <div class="row" id="seq" aria-label="הרצף"></div>
+    <p class="feedback" id="feedback" aria-live="polite"></p>
+    <div class="options" id="options" role="group" aria-label="אפשרויות תשובה"></div>
+    <button class="next" id="next-btn" type="button" hidden>לשלב הבא ←</button>
+  </section>
+
+  <section class="finish" id="finish" hidden>
+    <h2>כל הכבוד!</h2>
+    <p>מצאת מה ממשיך בכל הרצפים. הסתכלת, השווית ומצאת את החוקיות.</p>
+    <div class="row" id="finish-row"></div>
+    <button class="next" id="again-btn" type="button">לשחק שוב</button>
+  </section>
+
+  <p class="note">לוחצים על אחד הריבועים למטה. אם הוא לא מתאים, אפשר פשוט לנסות שוב.</p>
+</main>
+
+<script>
+(() => {
+  const COLORS = { g: "#2f8f72", o: "#e07a35", b: "#3a6db3", r: "#cf4a4a" };
+
+  // A tile spec: k=shape, f=filled, c=color, n=count, s=size(1..3), r=rotation
+  const T = (k, o = {}) => ({ k, f: 1, c: "g", n: 1, s: 2, r: 0, ...o });
+
+  const LEVELS = [
+    { seq: [T("circle"), T("circle"), T("circle"), T("circle"), T("circle")],
+      ans: T("circle"),
+      wrong: [T("square", { f: 0 }), T("diamond", { f: 0, n: 2 }), T("circle", { f: 0 })] },
+    { seq: [T("circle"), T("circle", { f: 0 }), T("circle"), T("circle", { f: 0 }), T("circle")],
+      ans: T("circle", { f: 0 }),
+      wrong: [T("circle"), T("square"), T("triangle", { f: 0 })] },
+    { seq: [T("square"), T("square"), T("triangle"), T("square"), T("square")],
+      ans: T("triangle"),
+      wrong: [T("square"), T("circle"), T("triangle", { f: 0 })] },
+    { seq: [T("circle", { c: "r" }), T("circle", { c: "g" }), T("circle", { c: "b" }), T("circle", { c: "r" }), T("circle", { c: "g" })],
+      ans: T("circle", { c: "b" }),
+      wrong: [T("circle", { c: "r" }), T("circle", { c: "g" }), T("square", { c: "b" })] },
+    { seq: [T("circle"), T("square"), T("triangle"), T("circle"), T("square")],
+      ans: T("triangle"),
+      wrong: [T("circle"), T("square"), T("star")] },
+    { seq: [T("circle", { s: 1 }), T("circle", { s: 2 }), T("circle", { s: 3 }), T("circle", { s: 1 }), T("circle", { s: 2 })],
+      ans: T("circle", { s: 3 }),
+      wrong: [T("circle", { s: 1 }), T("circle", { s: 2 }), T("square", { s: 3 })] },
+    { seq: [T("circle", { n: 1, c: "o" }), T("circle", { n: 2, c: "o" }), T("circle", { n: 3, c: "o" }), T("circle", { n: 4, c: "o" })],
+      ans: T("circle", { n: 5, c: "o" }),
+      wrong: [T("circle", { n: 4, c: "o" }), T("circle", { n: 3, c: "o" }), T("circle", { n: 6, c: "o" })] },
+    { seq: [T("star", { c: "o" }), T("circle"), T("circle"), T("star", { c: "o" }), T("circle"), T("circle")],
+      ans: T("star", { c: "o" }),
+      wrong: [T("circle"), T("star", { c: "o", f: 0 }), T("diamond", { c: "o" })] },
+    { seq: [T("arrow", { r: 0, c: "b" }), T("arrow", { r: 90, c: "b" }), T("arrow", { r: 180, c: "b" }), T("arrow", { r: 270, c: "b" }), T("arrow", { r: 0, c: "b" })],
+      ans: T("arrow", { r: 90, c: "b" }),
+      wrong: [T("arrow", { r: 270, c: "b" }), T("arrow", { r: 180, c: "b" }), T("arrow", { r: 0, c: "b" })] },
+    { seq: [T("triangle", { n: 1, c: "g" }), T("triangle", { n: 2, c: "o" }), T("triangle", { n: 3, c: "g" }), T("triangle", { n: 4, c: "o" })],
+      ans: T("triangle", { n: 5, c: "g" }),
+      wrong: [T("triangle", { n: 5, c: "o" }), T("triangle", { n: 4, c: "g" }), T("triangle", { n: 6, c: "g" })] },
+  ];
+
+  /* ---------- drawing ---------- */
+  const LAYOUT = {
+    1: [[50, 50]],
+    2: [[50, 30], [50, 70]],
+    3: [[50, 26], [28, 72], [72, 72]],
+    4: [[30, 30], [70, 30], [30, 70], [70, 70]],
+    5: [[28, 28], [72, 28], [50, 50], [28, 72], [72, 72]],
+    6: [[30, 24], [70, 24], [30, 50], [70, 50], [30, 76], [70, 76]],
+  };
+  const SIZE_ONE = { 1: 17, 2: 26, 3: 36 };
+
+  function shapeSVG(t, cx, cy, s) {
+    const col = COLORS[t.c];
+    const paint = t.f ? `fill="${col}" stroke="none"` : `fill="none" stroke="${col}" stroke-width="${Math.max(2.2, s * .16)}" stroke-linejoin="round"`;
+    const tr = t.r ? ` transform="rotate(${t.r} ${cx} ${cy})"` : "";
+    switch (t.k) {
+      case "circle": return `<circle cx="${cx}" cy="${cy}" r="${s}" ${paint}/>`;
+      case "square": { const h = s * .9; return `<rect x="${cx - h}" y="${cy - h}" width="${2 * h}" height="${2 * h}" ${paint}/>`; }
+      case "diamond": { const w = s * 1.25, h = s * .8; return `<polygon points="${cx},${cy - h} ${cx + w},${cy} ${cx},${cy + h} ${cx - w},${cy}" ${paint}/>`; }
+      case "triangle": { const h = s; return `<polygon points="${cx},${cy - h} ${cx + h * 1.1},${cy + h * .8} ${cx - h * 1.1},${cy + h * .8}" ${paint}/>`; }
+      case "star": {
+        let p = [];
+        for (let i = 0; i < 10; i++) {
+          const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? s * .45 : s * 1.1;
+          p.push(`${(cx + rr * Math.cos(a)).toFixed(1)},${(cy + rr * Math.sin(a)).toFixed(1)}`);
+        }
+        return `<polygon points="${p.join(" ")}" ${paint}/>`;
+      }
+      case "arrow": {
+        const w = s * .38, hw = s * .95, top = cy - s * 1.1, neck = cy - s * .15, bot = cy + s * 1.1;
+        return `<polygon${tr} points="${cx},${top} ${cx + hw},${neck} ${cx + w},${neck} ${cx + w},${bot} ${cx - w},${bot} ${cx - w},${neck} ${cx - hw},${neck}" ${paint}/>`;
+      }
+    }
+    return "";
+  }
+
+  function tileSVG(t) {
+    let inner = "";
+    if (t.n === 1) {
+      inner = shapeSVG(t, 50, 50, SIZE_ONE[t.s]);
+    } else if (t.k === "diamond" && t.n === 2) {
+      inner = shapeSVG(t, 50, 31, 22) + shapeSVG(t, 50, 69, 22);
+    } else {
+      const s = t.n <= 2 ? 15 : t.n <= 4 ? 13 : 10.5;
+      inner = LAYOUT[t.n].map(([x, y]) => shapeSVG(t, x, y, s)).join("");
+    }
+    return `<svg viewBox="0 0 100 100" aria-hidden="true">${inner}</svg>`;
+  }
+
+  const describe = (t) => {
+    const names = { circle: "עיגול", square: "ריבוע", triangle: "משולש", diamond: "מעוין", star: "כוכב", arrow: "חץ" };
+    const col = { g: "ירוק", o: "כתום", b: "כחול", r: "אדום" }[t.c];
+    return `${t.n > 1 ? t.n + " × " : ""}${names[t.k]} ${col}${t.f ? "" : " ריק"}`;
+  };
+  const same = (a, b) => ["k", "f", "c", "n", "s", "r"].every((x) => a[x] === b[x]);
+  const tileEl = (t) => { const d = document.createElement("div"); d.className = "tile"; d.innerHTML = tileSVG(t); return d; };
+
+  /* ---------- sound ---------- */
+  let soundOn = true, ctx = null;
+  function tone(freqs, dur = .14, type = "sine", vol = .18) {
+    if (!soundOn) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      let t0 = ctx.currentTime;
+      freqs.forEach((f, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = type; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t0 + i * dur);
+        g.gain.exponentialRampToValueAtTime(vol, t0 + i * dur + .02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + (i + 1) * dur + .1);
+        o.connect(g).connect(ctx.destination);
+        o.start(t0 + i * dur); o.stop(t0 + (i + 1) * dur + .12);
+      });
+    } catch (e) {}
+  }
+  const happy = () => tone([523, 659, 784, 1046], .11, "triangle", .2);
+  const oops = () => tone([330, 262], .16, "sine", .12);
+
+  /* ---------- state & render ---------- */
+  const $ = (id) => document.getElementById(id);
+  const state = { level: 0, solved: false };
+  const GOOD_WORDS = ["נכון!", "יופי!", "מצאת!", "בדיוק!", "מעולה!"];
+
+  function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  function renderBeads() {
+    $("beads").innerHTML = LEVELS.map((_, i) =>
+      `<span class="bead ${i < state.level ? "done" : i === state.level ? "now" : ""}"></span>`).join("");
+  }
+
+  function renderLevel() {
+    const L = LEVELS[state.level];
+    state.solved = false;
+    $("play").hidden = false; $("finish").hidden = true;
+    $("feedback").textContent = ""; $("feedback").className = "feedback";
+    $("next-btn").hidden = true;
+    $("prompt").textContent = state.level === 0 ? "איזה ריבוע מתאים למקום של סימן השאלה?" : "מה בא אחר כך?";
+    renderBeads();
+
+    const seq = $("seq"); seq.innerHTML = "";
+    L.seq.forEach((t) => seq.appendChild(tileEl(t)));
+    const slot = document.createElement("div"); slot.className = "slot"; slot.id = "slot"; slot.textContent = "?";
+    seq.appendChild(slot);
+
+    const opts = $("options"); opts.innerHTML = "";
+    shuffle([L.ans, ...L.wrong]).forEach((t, i) => {
+      const b = document.createElement("button");
+      b.className = "opt"; b.type = "button"; b.id = "opt-" + i;
+      b.setAttribute("aria-label", describe(t));
+      b.appendChild(tileEl(t));
+      b.addEventListener("click", () => choose(b, t));
+      opts.appendChild(b);
+    });
+  }
+
+  function choose(btn, t) {
+    if (state.solved || btn.disabled) return;
+    const L = LEVELS[state.level];
+    if (same(t, L.ans)) {
+      state.solved = true;
+      btn.classList.add("right");
+      const slot = $("slot"); slot.textContent = ""; slot.classList.add("filled"); slot.appendChild(tileEl(t));
+      document.querySelectorAll(".opt").forEach((o) => o.disabled = true);
+      $("feedback").textContent = GOOD_WORDS[Math.floor(Math.random() * GOOD_WORDS.length)];
+      $("feedback").className = "feedback good";
+      happy(); sparks(slot);
+      $("next-btn").textContent = state.level === LEVELS.length - 1 ? "לסיום ←" : "לשלב הבא ←";
+      $("next-btn").hidden = false;
+      $("next-btn").focus({ preventScroll: true });
+    } else {
+      btn.classList.remove("wrong"); void btn.offsetWidth; btn.classList.add("wrong", "tried");
+      $("feedback").textContent = "כמעט! נסו עוד אחד";
+      $("feedback").className = "feedback try";
+      oops();
+    }
+  }
+
+  function sparks(el) {
+    const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const cols = Object.values(COLORS);
+    for (let i = 0; i < 18; i++) {
+      const s = document.createElement("span"); s.className = "spark";
+      const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 90;
+      s.style.left = cx + "px"; s.style.top = cy + "px";
+      s.style.background = cols[i % cols.length];
+      s.style.setProperty("--dx", Math.cos(a) * d + "px");
+      s.style.setProperty("--dy", Math.sin(a) * d + "px");
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 950);
+    }
+  }
+
+  function finish() {
+    state.level = LEVELS.length;
+    renderBeads();
+    $("play").hidden = true; $("finish").hidden = false;
+    const row = $("finish-row"); row.innerHTML = "";
+    [T("star", { c: "o" }), T("circle"), T("star", { c: "b" }), T("circle", { c: "r" }), T("star", { c: "o" })].forEach((t) => row.appendChild(tileEl(t)));
+    tone([523, 659, 784, 659, 784, 1046], .12, "triangle", .2);
+  }
+
+  $("next-btn").addEventListener("click", () => {
+    if (state.level >= LEVELS.length - 1) return finish();
+    state.level++; renderLevel();
+  });
+  $("again-btn").addEventListener("click", () => { state.level = 0; renderLevel(); });
+  $("sound-btn").addEventListener("click", (e) => {
+    soundOn = !soundOn;
+    e.currentTarget.setAttribute("aria-pressed", soundOn);
+    e.currentTarget.textContent = soundOn ? "🔊 צליל" : "🔇 בלי צליל";
+  });
+
+  function start(data) {
+    const lv = data && Number.isInteger(data.level) ? data.level : 0;
+    state.level = Math.min(Math.max(lv, 0), LEVELS.length - 1);
+    renderLevel();
+  }
+  window.claude?.hot?.snapshot?.(() => ({ level: Math.min(state.level, LEVELS.length - 1) }));
+  window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+})();
+</script>
