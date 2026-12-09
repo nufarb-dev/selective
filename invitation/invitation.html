@@ -5,28 +5,52 @@
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&family=Frank+Ruhl+Libre:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:1200px;height:1700px}
+html,body{width:1200px;height:2580px}
 body{font-family:'Heebo',sans-serif;color:#3b3127;background:#fbf5ea}
-.card{position:relative;width:1200px;height:1700px;overflow:hidden;background:#fbf5ea}
-.photo{position:absolute;top:0;left:0;width:1200px;height:800px;object-fit:cover;object-position:center 35%}
-.fade{position:absolute;top:520px;left:0;width:100%;height:290px;background:linear-gradient(180deg,rgba(251,245,234,0),#fbf5ea 92%)}
+.card{position:relative;width:1200px;height:2580px;overflow:hidden;background:#fbf5ea}
+.photo{position:absolute;top:0;left:0;width:1200px;height:760px;object-fit:cover;object-position:center 35%}
+.fade{position:absolute;top:480px;left:0;width:100%;height:290px;background:linear-gradient(180deg,rgba(251,245,234,0),#fbf5ea 92%)}
 .frame{position:absolute;inset:22px;border:2px solid rgba(201,150,42,.55);border-radius:28px;pointer-events:none}
-.content{position:absolute;top:690px;left:0;right:0;padding:0 90px;text-align:center}
-.badge{display:inline-block;background:#3f7f7a;color:#fff;font-weight:700;font-size:27px;padding:10px 34px;border-radius:999px;letter-spacing:.01em}
-.pre{margin-top:26px;font-size:30px;color:#7a6b5a;font-weight:500}
-h1{font-family:'Frank Ruhl Libre',serif;font-weight:900;font-size:118px;line-height:1.02;margin-top:6px;color:#3b3127}
-.sub{font-size:36px;color:#2c5e5a;font-weight:500;margin-top:10px}
-.facts{display:flex;justify-content:center;gap:22px;margin-top:40px}
-.fact{background:#fffdf8;border:2px solid #e7d9c0;border-radius:22px;padding:18px 30px;min-width:250px}
+.content{position:absolute;top:650px;left:0;right:0;padding:0 80px;text-align:center}
+.badge{display:inline-block;background:#3f7f7a;color:#fff;font-weight:700;font-size:27px;padding:10px 34px;border-radius:999px}
+.pre{margin-top:22px;font-size:29px;color:#7a6b5a;font-weight:500}
+h1{font-family:'Frank Ruhl Libre',serif;font-weight:900;font-size:112px;line-height:1.02;margin-top:4px}
+.sub{font-size:34px;color:#2c5e5a;font-weight:500;margin-top:8px}
+
+.facts{display:flex;justify-content:center;gap:20px;margin-top:34px}
+.fact{background:#fffdf8;border:2px solid #e7d9c0;border-radius:22px;padding:16px 26px;flex:1}
 .fact .k{font-size:22px;color:#7a6b5a}
-.fact .v{font-size:36px;font-weight:800;color:#c8643b;line-height:1.25}
-.speakers{margin-top:40px;font-size:25px;line-height:1.55;color:#3b3127}
-.speakers .h{font-weight:700;color:#2c5e5a;font-size:25px;margin-bottom:4px}
-.code{margin:40px auto 0;width:760px;background:#fffdf8;border:3px dashed #c9962a;border-radius:24px;padding:20px 30px 24px}
-.code .k{font-size:26px;font-weight:600;color:#7a6b5a}
-.code .v{font-family:'Heebo',sans-serif;font-size:58px;font-weight:800;letter-spacing:.2em;color:#3b3127;direction:ltr;line-height:1.25;min-height:72px}
+.fact .v{font-size:34px;font-weight:800;color:#c8643b;line-height:1.25}
+.fact .n{font-size:20px;color:#7a6b5a;margin-top:2px}
+.fact.price{background:#3f7f7a;border-color:#3f7f7a}
+.fact.price .k,.fact.price .n{color:#e3f0ee}
+.fact.price .v{color:#fff;font-size:46px;line-height:1.1}
+
+/* schedule */
+.sched{margin-top:36px;background:#fffdf8;border:2px solid #e7d9c0;border-radius:26px;overflow:hidden;text-align:right}
+.sched-head{background:#c9962a;color:#fff;padding:16px 30px;display:flex;justify-content:space-between;align-items:baseline}
+.sched-head .t{font-family:'Frank Ruhl Libre',serif;font-size:36px;font-weight:700}
+.sched-head .d{font-size:24px;font-weight:500;opacity:.95}
+.row{display:flex;gap:24px;padding:14px 30px;border-bottom:1.5px dashed #ecdfc8;align-items:flex-start}
+.row:last-child{border-bottom:0}
+.time{flex:0 0 165px;font-weight:800;font-size:25px;color:#c8643b;direction:ltr;text-align:right;padding-top:2px}
+.what{flex:1;font-size:24px;line-height:1.45}
+.what b{font-weight:700;font-size:25px}
+.what .by{display:block;color:#2c5e5a;font-weight:600;font-size:22px}
+.what .sm{display:block;color:#7a6b5a;font-size:21px}
+.row.meal .what{color:#7a6b5a}
+.parallel{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.track{border-radius:14px;padding:10px 16px;font-size:22px;background:#f6efe2;color:#5a4c3d}
+.track.vip{background:#e3f0ee;border:2.5px solid #3f7f7a;color:#2c5e5a;padding:14px 18px}
+.track.vip .tt{font-weight:800;font-size:26px;display:block}
+.track.vip .topic{font-weight:600;font-size:23px;display:block;color:#3b3127;margin-top:2px}
+.track.vip .only{display:inline-block;margin-top:6px;background:#3f7f7a;color:#fff;font-weight:700;font-size:19px;padding:3px 14px;border-radius:999px}
+
+.code{margin:34px auto 0;width:720px;background:#fffdf8;border:3px dashed #c9962a;border-radius:24px;padding:16px 30px 20px}
+.code .k{font-size:25px;font-weight:600;color:#7a6b5a}
+.code .v{font-size:54px;font-weight:800;letter-spacing:.2em;color:#3b3127;direction:ltr;line-height:1.25;min-height:68px}
 .code .v.empty{color:#d8c7a5}
-.sign{position:absolute;bottom:62px;left:0;right:0;text-align:center;font-size:24px;color:#7a6b5a}
+.sign{position:absolute;bottom:56px;left:0;right:0;text-align:center;font-size:23px;color:#7a6b5a}
 .sign b{color:#2c5e5a}
 </style>
 </head>
@@ -40,16 +64,44 @@ h1{font-family:'Frank Ruhl Libre',serif;font-weight:900;font-size:118px;line-hei
     <div class="pre">כנס החטיבה ההתפתחותית 2027</div>
     <h1>לגדול עם המטופל</h1>
     <div class="sub">פסיכולוגיה התפתחותית בעידן של שינוי</div>
+
     <div class="facts">
-      <div class="fact"><div class="k">מתי</div><div class="v" dir="ltr">24–26.1.2027</div></div>
-      <div class="fact"><div class="k">ימים</div><div class="v">א׳–ג׳</div></div>
-      <div class="fact"><div class="k">איפה</div><div class="v">נצרת</div></div>
+      <div class="fact"><div class="k">מתי</div><div class="v">יום א׳</div><div class="n" dir="ltr">24.1.2027</div></div>
+      <div class="fact"><div class="k">איפה</div><div class="v">נצרת</div><div class="n">הכנס כולו: <span dir="ltr">24–26.1</span></div></div>
+      <div class="fact price"><div class="k">עלות</div><div class="v">900 ₪</div><div class="n">ליום הראשון בלבד, ללא לינה</div></div>
     </div>
-    <div class="speakers">
-      <div class="h">הרצאות מליאה</div>
-      פרופ׳ תרצה יואלס ופרופ׳ נעמה עצבה-פוריה · דפנה דולברג · יפעת נוימן<br>
-      סדנאות מעמיקות · מפגש מקצועי וקהילתי
+
+    <div class="sched">
+      <div class="sched-head"><span class="t">לוח הזמנים של היום הראשון</span><span class="d">יום א׳ · 24.1.2027</span></div>
+
+      <div class="row"><div class="time">10:00</div><div class="what"><b>ברכות</b><span class="sm">יו״ר הפ״י, הפסיכולוגית הארצית והוועדה המקצועית</span></div></div>
+
+      <div class="row"><div class="time">11:30–13:00</div><div class="what"><b>הרצאת פתיחה: חשיבות החשיבה ההתפתחותית והפסיכולוג ההתפתחותי בבתי המשפט למשפחה ונוער</b><span class="by">פרופ׳ תרצה יואלס ופרופ׳ נעמה עצבה-פוריה</span></div></div>
+
+      <div class="row"><div class="time">13:00–14:00</div><div class="what"><b>אתגרי האמון האפיסטמי בטיפול הדיאדי</b><span class="by">דפנה דולברג</span></div></div>
+
+      <div class="row meal"><div class="time">14:00–16:00</div><div class="what">ארוחת צהריים וקבלת חדרים</div></div>
+
+      <div class="row"><div class="time">16:00–17:30</div><div class="what"><b>מפגשים במקביל</b>
+        <div class="parallel">
+          <div class="track vip">
+            <span class="tt">ועידת הפסיכולוגים הוותיקים</span>
+            <span class="topic">אתגרים: פרספקטיבה של ניסיון על תחום התפתחות הילד כיום</span>
+            <span class="sm">שיחה על סוגיות של השפעה, מתוך שנות הניסיון שלנו</span>
+            <span class="only">לוותיקי המקצוע בלבד</span>
+          </div>
+          <div class="track">מפגש מתמחים עם הוועדה המקצועית</div>
+          <div class="track">זמן חופשי למדריכים ולמומחים</div>
+        </div>
+      </div></div>
+
+      <div class="row"><div class="time">17:30–19:00</div><div class="what"><b>קבוצות בשדה ההתפתחותי</b><span class="sm">במתכונת TED</span></div></div>
+
+      <div class="row meal"><div class="time">19:00–20:30</div><div class="what">ארוחת ערב</div></div>
+
+      <div class="row"><div class="time">21:00–23:00</div><div class="what"><b>ערב חברתי</b></div></div>
     </div>
+
     <div class="code">
       <div class="k">קוד ההרשמה האישי שלך</div>
       <div class="v" id="code"></div>
