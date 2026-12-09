@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&family=Frank+Ruhl+Libre:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1200px;height:1700px}
+body{font-family:'Heebo',sans-serif;color:#3b3127;background:#fbf5ea}
+.card{position:relative;width:1200px;height:1700px;overflow:hidden;background:#fbf5ea}
+.photo{position:absolute;top:0;left:0;width:1200px;height:800px;object-fit:cover;object-position:center 35%}
+.fade{position:absolute;top:520px;left:0;width:100%;height:290px;background:linear-gradient(180deg,rgba(251,245,234,0),#fbf5ea 92%)}
+.frame{position:absolute;inset:22px;border:2px solid rgba(201,150,42,.55);border-radius:28px;pointer-events:none}
+.content{position:absolute;top:690px;left:0;right:0;padding:0 90px;text-align:center}
+.badge{display:inline-block;background:#3f7f7a;color:#fff;font-weight:700;font-size:27px;padding:10px 34px;border-radius:999px;letter-spacing:.01em}
+.pre{margin-top:26px;font-size:30px;color:#7a6b5a;font-weight:500}
+h1{font-family:'Frank Ruhl Libre',serif;font-weight:900;font-size:118px;line-height:1.02;margin-top:6px;color:#3b3127}
+.sub{font-size:36px;color:#2c5e5a;font-weight:500;margin-top:10px}
+.facts{display:flex;justify-content:center;gap:22px;margin-top:40px}
+.fact{background:#fffdf8;border:2px solid #e7d9c0;border-radius:22px;padding:18px 30px;min-width:250px}
+.fact .k{font-size:22px;color:#7a6b5a}
+.fact .v{font-size:36px;font-weight:800;color:#c8643b;line-height:1.25}
+.speakers{margin-top:40px;font-size:25px;line-height:1.55;color:#3b3127}
+.speakers .h{font-weight:700;color:#2c5e5a;font-size:25px;margin-bottom:4px}
+.code{margin:40px auto 0;width:760px;background:#fffdf8;border:3px dashed #c9962a;border-radius:24px;padding:20px 30px 24px}
+.code .k{font-size:26px;font-weight:600;color:#7a6b5a}
+.code .v{font-family:'Heebo',sans-serif;font-size:58px;font-weight:800;letter-spacing:.2em;color:#3b3127;direction:ltr;line-height:1.25;min-height:72px}
+.code .v.empty{color:#d8c7a5}
+.sign{position:absolute;bottom:62px;left:0;right:0;text-align:center;font-size:24px;color:#7a6b5a}
+.sign b{color:#2c5e5a}
+</style>
+</head>
+<body>
+<div class="card">
+  <img class="photo" src="../assets/conference-hero.jpg" alt="">
+  <div class="fade"></div>
+  <div class="frame"></div>
+  <div class="content">
+    <span class="badge">הזמנה אישית לוותיקות ולוותיקי המקצוע</span>
+    <div class="pre">כנס החטיבה ההתפתחותית 2027</div>
+    <h1>לגדול עם המטופל</h1>
+    <div class="sub">פסיכולוגיה התפתחותית בעידן של שינוי</div>
+    <div class="facts">
+      <div class="fact"><div class="k">מתי</div><div class="v" dir="ltr">24–26.1.2027</div></div>
+      <div class="fact"><div class="k">ימים</div><div class="v">א׳–ג׳</div></div>
+      <div class="fact"><div class="k">איפה</div><div class="v">נצרת</div></div>
+    </div>
+    <div class="speakers">
+      <div class="h">הרצאות מליאה</div>
+      פרופ׳ תרצה יואלס ופרופ׳ נעמה עצבה-פוריה · דפנה דולברג · יפעת נוימן<br>
+      סדנאות מעמיקות · מפגש מקצועי וקהילתי
+    </div>
+    <div class="code">
+      <div class="k">קוד ההרשמה האישי שלך</div>
+      <div class="v" id="code"></div>
+    </div>
+  </div>
+  <div class="sign">מחכות לראות אותך, <b>ועדת הכנס: נעה, אפרת, נופר, צליל ויעל</b></div>
+</div>
+<script>
+const c=new URLSearchParams(location.search).get('code');
+const el=document.getElementById('code');
+if(c){el.textContent=c}else{el.textContent='_ _ _ _ _ _';el.classList.add('empty')}
+</script>
+</body>
+</html>
